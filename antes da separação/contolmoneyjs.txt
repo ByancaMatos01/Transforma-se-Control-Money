@@ -1,0 +1,211 @@
+let transacoes = [];
+let editIndex = null;
+
+/* MOSTRAR OU ESCONDER CAMPOS */
+
+function verificarTipo() {
+  let tipo = document.getElementById("tipo").value;
+
+  let campoTipoGasto = document.getElementById("campoTipoGasto");
+  let campoSubcategoria = document.getElementById("campoSubcategoria");
+
+  let tipoGasto = document.getElementById("tipoGasto");
+  let subcategoria = document.getElementById("subcategoria");
+
+  if (tipo === "saida") {
+    campoTipoGasto.style.display = "block";
+    campoSubcategoria.style.display = "block";
+  } else {
+    campoTipoGasto.style.display = "none";
+    campoSubcategoria.style.display = "none";
+
+    tipoGasto.value = "";
+    subcategoria.value = "";
+  }
+}
+
+/* SUBCATEGORIAS */
+
+function atualizarSubcategorias() {
+  let tipo = document.getElementById("tipoGasto").value;
+  let sub = document.getElementById("subcategoria");
+
+  sub.innerHTML = "<option value=''>Selecione</option>";
+
+  if (tipo === "fixo") {
+    let lista = ["Aluguel", "Internet", "Energia", "Água"];
+
+    lista.forEach((item) => {
+      let option = document.createElement("option");
+      option.value = item;
+      option.text = item;
+
+      sub.appendChild(option);
+    });
+  }
+
+  if (tipo === "variavel") {
+    let lista = ["Alimentação", "Lazer", "Transporte", "Compras"];
+
+    lista.forEach((item) => {
+      let option = document.createElement("option");
+      option.value = item;
+      option.text = item;
+
+      sub.appendChild(option);
+    });
+  }
+}
+
+/* ADICIONAR */
+
+function adicionar() {
+  let descricao = document.getElementById("descricao").value;
+  let valor = document.getElementById("valor").value;
+  let data = document.getElementById("data").value;
+
+  let tipo = document.getElementById("tipo").value;
+  let tipoGasto = document.getElementById("tipoGasto").value;
+  let subcategoria = document.getElementById("subcategoria").value;
+
+  if (descricao === "" || valor === "" || tipo === "" || data === "") {
+    alert("Preencha todos os campos");
+    return;
+  }
+
+  if (tipo === "entrada") {
+    tipoGasto = "";
+    subcategoria = "";
+  }
+
+  let transacao = {
+    descricao,
+    valor: Number(valor),
+    data,
+    tipo,
+    tipoGasto,
+    subcategoria,
+  };
+
+  if (editIndex !== null) {
+    transacoes[editIndex] = transacao;
+    editIndex = null;
+  } else {
+    transacoes.push(transacao);
+  }
+
+  mostrarTransacoes();
+  atualizarResumo();
+  atualizarDashboards();
+
+  limparCampos();
+}
+
+/* MOSTRAR */
+
+function mostrarTransacoes() {
+  let lista = document.getElementById("lista");
+
+  lista.innerHTML = "";
+
+  transacoes.forEach((item, index) => {
+    lista.innerHTML += `
+
+<tr>
+
+<td>${item.descricao}</td>
+<td>R$ ${item.valor}</td>
+<td>${item.tipo}</td>
+<td>${item.tipoGasto}</td>
+<td>${item.subcategoria}</td>
+<td>${item.data}</td>
+
+<td>
+
+<button onclick="editar(${index})">✏️</button>
+<button onclick="excluir(${index})">🗑️</button>
+
+</td>
+
+</tr>
+
+`;
+  });
+}
+
+/* EXCLUIR */
+
+function excluir(index) {
+  transacoes.splice(index, 1);
+
+  mostrarTransacoes();
+  atualizarResumo();
+  atualizarDashboards();
+}
+
+/* EDITAR */
+
+function editar(index) {
+  let t = transacoes[index];
+
+  document.getElementById("descricao").value = t.descricao;
+  document.getElementById("valor").value = t.valor;
+  document.getElementById("data").value = t.data;
+
+  document.getElementById("tipo").value = t.tipo;
+
+  verificarTipo();
+
+  document.getElementById("tipoGasto").value = t.tipoGasto;
+
+  atualizarSubcategorias();
+
+  document.getElementById("subcategoria").value = t.subcategoria;
+
+  editIndex = index;
+}
+
+/* LIMPAR */
+
+function limparCampos() {
+  document.getElementById("descricao").value = "";
+  document.getElementById("valor").value = "";
+  document.getElementById("data").value = "";
+  document.getElementById("tipo").value = "";
+  document.getElementById("tipoGasto").value = "";
+  document.getElementById("subcategoria").value = "";
+}
+
+/* RESUMO */
+
+function atualizarResumo() {
+  let entradas = 0;
+  let saidas = 0;
+
+  transacoes.forEach((item) => {
+    if (item.tipo === "entrada") entradas += item.valor;
+
+    if (item.tipo === "saida") saidas += item.valor;
+  });
+
+  let total = entradas - saidas;
+
+  document.getElementById("entradas").innerText = "R$ " + entradas;
+  document.getElementById("saidas").innerText = "R$ " + saidas;
+  document.getElementById("total").innerText = "R$ " + total;
+}
+
+/* MENU LATERAL */
+
+function abrirPagina(pagina) {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("transacoes").style.display = "none";
+  document.getElementById("relatorios").style.display = "none";
+
+  document.getElementById(pagina).style.display = "block";
+}
+function toggleMenu() {
+  let sidebar = document.getElementById("sidebar");
+
+  sidebar.classList.toggle("active");
+}
